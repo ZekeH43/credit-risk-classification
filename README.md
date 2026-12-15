@@ -4,7 +4,7 @@ This Python project asks what happens when a logistic regression model sees more
 
 ## Run the comparison
 
-From the repository root, use Python 3.11, 3.12 or 3.13:
+From the repository root, use Python 3.12 or 3.13:
 
 ```sh
 python -m venv .venv
