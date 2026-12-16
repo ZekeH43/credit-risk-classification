@@ -34,11 +34,22 @@ def score(actual, predicted):
 
 
 def compare(rows):
-    """Split once; fit scaling and each classifier only on its training rows."""
+    """Split once; fit scaling and each classifier only on its training rows.
+
+    "Class-weighted" keeps the original rows and instead weights each class
+    inversely to its frequency, the built-in alternative to duplicating rows.
+    """
     train, test = train_test_split(rows, test_size=0.25, stratify=rows[TARGET], random_state=SEED)
+    strategies = [
+        ("Original", train, None),
+        ("Oversampled", balance_training(train), None),
+        ("Class-weighted", train, "balanced"),
+    ]
     scores = {}
-    for name, sample in [("Original", train), ("Oversampled", balance_training(train))]:
-        model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+    for name, sample, class_weight in strategies:
+        model = make_pipeline(
+            StandardScaler(), LogisticRegression(max_iter=1000, class_weight=class_weight)
+        )
         model.fit(sample.drop(columns=TARGET), sample[TARGET])
         predictions = model.predict(test.drop(columns=TARGET))
         scores[name] = score(test[TARGET], predictions)

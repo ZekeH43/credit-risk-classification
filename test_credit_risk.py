@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from credit_risk import TARGET, balance_training, score
+from credit_risk import DATA, TARGET, balance_training, compare, score
 
 
 class ComparisonTests(unittest.TestCase):
@@ -19,3 +19,10 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(metrics["missed high-risk"], 1)
         self.assertAlmostEqual(metrics["precision (1)"], 1 / 3)
         self.assertEqual(metrics["recall (1)"], 0.5)
+
+    def test_every_strategy_is_scored_on_the_same_held_out_loans(self):
+        results = compare(pd.read_csv(DATA))
+        self.assertEqual(results.index.tolist(), ["Original", "Oversampled", "Class-weighted"])
+        missed = results["missed high-risk"]
+        self.assertTrue((missed >= 0).all())
+        self.assertLessEqual(missed["Class-weighted"], missed["Original"])
